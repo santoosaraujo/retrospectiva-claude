@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha retrospectiva com Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --papel: #efe9dc; --tinta: #171614; --azul: #2440e0; --preto: #131312; --creme: #f3ecdf; --laranja: #d97757; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0d0c; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  #caixa { position: relative; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  #palco { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; }
+  #barra { display: flex; flex-direction: column; gap: 6px; color: #f3ecdf; font: 700 12px/1.2 Consolas, "Courier New", monospace; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  #passos { display: flex; gap: 4px; }
+  #passos i { flex: 1; height: 3px; background: rgba(243, 236, 223, 0.3); position: relative; overflow: hidden; }
+  #passos i b { position: absolute; inset: 0; background: #f3ecdf; transform-origin: 0 50%; transform: scaleX(0); }
+  #dica { text-align: center; }
+
+  .pg { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .pg.ativa { visibility: visible; }
+  .papel { --laranja: #c75f3d; background-color: var(--papel); color: var(--tinta); background-image: linear-gradient(rgba(23, 22, 20, 0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(23, 22, 20, 0.06) 2px, transparent 2px); background-size: 54px 54px; }
+  .azul { background-color: var(--azul); color: #fff; background-image: linear-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 2px, transparent 2px); background-size: 54px 54px; }
+  .preto { background-color: var(--preto); color: var(--creme); background-image: linear-gradient(rgba(243, 236, 223, 0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(243, 236, 223, 0.06) 2px, transparent 2px); background-size: 54px 54px; }
+
+  .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .g { font-weight: 800; -webkit-text-stroke: 0.024em currentColor; paint-order: stroke fill; letter-spacing: -0.035em; word-spacing: 0.1em; }
+  .abs { position: absolute; left: 64px; }
+  .linha { white-space: nowrap; line-height: 0.92; width: max-content; }
+  .lj { color: var(--laranja); }
+  .topo-regua { position: absolute; left: 64px; right: 64px; top: 196px; height: 22px; opacity: 0.45; border-bottom: 3px solid currentColor; background-image: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 27px); background-size: 100% 12px; background-repeat: no-repeat; background-position: bottom; }
+  .fig { position: absolute; left: 64px; top: 250px; font-size: 26px; }
+  .bat { position: absolute; right: 64px; top: 250px; font-size: 26px; }
+  .assina { position: absolute; left: 64px; right: 64px; top: 1640px; display: flex; justify-content: space-between; font-size: 22px; opacity: 0.6; }
+  .num { position: absolute; left: 56px; top: 330px; font-size: 440px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .frase { position: absolute; left: 64px; width: 952px; font-size: 68px; line-height: 1.04; }
+  .exemplo { position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-size: 28px; color: #fff; background: #d0342c; padding: 12px 0; z-index: 5; }
+
+  /* entrada: cada .e sobe quando o cartão aparece; .barra b cresce de baixo para cima */
+  .e { opacity: 0; transform: translateY(70px); }
+  .ativa .e { animation: sobe 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
+  @keyframes sobe { to { opacity: 1; transform: none; } }
+  .barras b { transform: scaleY(0); transform-origin: 50% 100%; }
+  .ativa .barras b { animation: cresce 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(420ms + var(--j, 0) * 40ms); }
+  @keyframes cresce { to { transform: scaleY(1); } }
+  .riscos i { transform: scaleY(0); transform-origin: 50% 0; }
+  .ativa .riscos i { animation: cresce 0.35s ease-out forwards; animation-delay: calc(500ms + var(--j, 0) * 22ms); }
+  .riscos u { transform: scaleX(0); transform-origin: 0 50%; }
+  .ativa .riscos u { animation: estica 0.3s ease-out forwards; animation-delay: calc(560ms + var(--j, 0) * 22ms); }
+  @keyframes estica { to { transform: scaleX(1) rotate(-24deg); } }
+  .carimbo { opacity: 0; transform: scale(1.6) rotate(8deg); }
+  .ativa .carimbo { animation: bate 0.32s cubic-bezier(0.5, 0, 0.75, 0) forwards; animation-delay: 520ms; }
+  @keyframes bate { to { opacity: 1; transform: rotate(-3deg); } }
+  .parado .e, .parado .barras b, .parado .riscos i, .parado .riscos u, .parado .carimbo { animation-duration: 0s !important; animation-delay: 0s !important; }
+
+  /* capa */
+  .capa .regua { position: absolute; left: 64px; right: 64px; top: 372px; height: 34px; border-bottom: 4px solid var(--tinta); background-image: repeating-linear-gradient(90deg, var(--tinta) 0 3px, transparent 3px 19px); background-size: 100% 18px; background-repeat: no-repeat; background-position: bottom; }
+  .capa .titulo { position: absolute; left: 64px; top: 452px; width: 952px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .capa .cota { position: absolute; left: 1036px; top: 452px; width: 0; height: 780px; border-right: 4px solid var(--azul); }
+  .capa .cota::before, .capa .cota::after { content: ""; position: absolute; left: -12px; width: 28px; border-top: 4px solid var(--azul); }
+  .capa .cota::before { top: 0; } .capa .cota::after { bottom: 0; }
+  .capa .risco { position: absolute; left: 64px; top: 1296px; width: 700px; height: 26px; background: var(--laranja); border-radius: 4px; transform: rotate(-1.2deg); }
+  .capa .nota { position: absolute; left: 64px; top: 1386px; font-size: 27px; line-height: 1.55; }
+  .selo { position: absolute; right: 64px; top: 1340px; width: 216px; height: 216px; border-radius: 50%; border: 5px solid currentColor; display: grid; place-items: center; text-align: center; font-size: 21px; line-height: 1.3; }
+  .selo b { display: block; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-size: 66px; letter-spacing: -0.04em; text-transform: none; }
+
+  /* barras (meses, horas, dias da semana) */
+  .barras { position: absolute; left: 64px; right: 64px; top: 1040px; height: 420px; display: flex; align-items: flex-end; gap: 12px; border-bottom: 4px solid currentColor; }
+  .barras span { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+  .barras b { display: block; width: 100%; background: currentColor; }
+  .barras b.top { background: var(--laranja); }
+  .barras.finas { gap: 6px; }
+  .eixo { position: absolute; left: 64px; right: 64px; top: 1480px; display: flex; justify-content: space-between; font-size: 24px; }
+  .eixo.cheio span { flex: 1; text-align: center; }
+  .tag { position: absolute; left: 64px; top: 960px; font-size: 26px; padding: 8px 16px; background: currentColor; }
+  .tag span { color: var(--fundo); }
+  .azul .tag span { color: var(--azul); } .preto .tag span { color: var(--preto); } .papel .tag span { color: var(--papel); }
+
+  /* sequência: riscos de contagem */
+  .riscos { position: absolute; left: 64px; right: 64px; top: 1070px; display: flex; flex-wrap: wrap; gap: 24px 34px; }
+  .grupo { position: relative; width: 100px; height: 72px; display: flex; gap: 17px; }
+  .grupo i { display: block; width: 8px; height: 72px; background: currentColor; }
+  .grupo u { position: absolute; left: -10px; top: 32px; width: 106px; height: 8px; background: var(--laranja); }
+
+  /* assuntos */
+  .lista { position: absolute; left: 64px; right: 64px; top: 520px; display: grid; gap: 26px; }
+  .lista .item { display: flex; align-items: baseline; gap: 28px; border-top: 4px solid currentColor; padding-top: 22px; }
+  .lista .item i { font-style: normal; font-size: 30px; width: 54px; flex: none; color: var(--laranja); }
+  .lista .item b { line-height: 1.04; max-width: 870px; }
+
+  /* a mais curiosa */
+  .balao { position: absolute; left: 64px; top: 380px; max-width: 952px; padding: 30px 48px 40px; background: var(--papel); color: var(--tinta); border-radius: 60px 60px 60px 0; font-size: 110px; line-height: 1.06; overflow-wrap: anywhere; }
+  .seta { position: absolute; left: 120px; width: 8px; height: 112px; background: currentColor; }
+  .seta::after { content: ""; position: absolute; left: -18px; bottom: -4px; width: 36px; height: 36px; border-right: 8px solid currentColor; border-bottom: 8px solid currentColor; transform: rotate(45deg); }
+
+  /* fecho */
+  .fecho .grande { top: 420px; font-size: 150px; line-height: 1; }
+  .fecho .carimbo { position: absolute; left: 64px; top: 650px; width: max-content; max-width: 952px; font-size: 200px; line-height: 1; padding: 30px 52px 44px; background: var(--tinta); color: var(--papel); white-space: nowrap; }
+  .fecho .frase { top: 1010px; font-size: 74px; }
+  .fecho .risco { position: absolute; left: 64px; top: 1210px; width: 760px; height: 24px; background: var(--laranja); border-radius: 4px; transform: rotate(-1deg); }
+  .fecho .arroba { position: absolute; left: 64px; top: 1300px; font-size: 84px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="caixa"><div id="palco"></div></div>
+<div id="barra"><div id="passos"></div><div id="dica">toque à direita para avançar · à esquerda para voltar · espaço pausa</div></div>
+<script>
+// ===================== TROQUE SÓ ESTE BLOCO =====================
+// Números da pessoa, tirados das conversas do ano. Campo vazio, zero ou null: a cena dele sai.
+const DADOS = {
+  exemplo: true,               // deixe false quando os números forem os da pessoa
+  ano: 2026,
+  arroba: "@seuperfil",        // vai no fecho
+  palavra: "RETRO",            // "Comente PALAVRA" no fecho; "" = fecho só com o @
+  conversas: 412,              // conversas do ano que você achou
+  mais_que: false,             // true se parou antes de achar todas (o número sai com "+")
+  por_mes: [18, 22, 31, 27, 35, 30, 29, 41, 38, 63, 52, 26],    // janeiro a dezembro
+  por_dia_semana: [31, 74, 82, 69, 71, 58, 27],                // domingo a sábado
+  por_hora: [9, 4, 2, 1, 0, 0, 1, 3, 10, 21, 30, 28, 18, 22, 25, 24, 20, 19, 17, 21, 30, 36, 33, 20], // 0h a 23h; null se as datas não tiverem hora
+  maior_sequencia: 12,         // maior número de dias seguidos com conversa
+  recorde_dia: 9,              // mais conversas num dia só
+  assuntos: ["Código", "Marketing", "Receitas", "Treino", "Viagens"],   // até 5, do mais falado para o menos
+  curiosa: "Por que o meu gato me encara às 3 da manhã?",               // título da conversa mais curiosa; "" = a cena sai
+};
+// ================================================================
+
+const MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+const MESES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const DIAS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+const DIAS_NOME = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const D = DADOS;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Number(n || 0).toLocaleString("pt-BR");
+const lista = (a, n) => (Array.isArray(a) && a.length === n && a.some((x) => x > 0) ? a.map((x) => Math.max(0, Number(x) || 0)) : null);
+const maiorIdx = (a) => a.indexOf(Math.max(...a));
+const arroba = String(D.arroba || "").trim() ? (String(D.arroba).trim().startsWith("@") ? String(D.arroba).trim() : "@" + String(D.arroba).trim()) : "";
+
+function barras(valores, destaque, classe) {
+  const max = Math.max(...valores) || 1;
+  return `<div class="barras ${classe || ""}">` + valores.map((v, j) =>
+    `<span><b class="${destaque(j) ? "top" : ""}" style="height:${Math.max(2, (v / max) * 100)}%;--j:${j}"></b></span>`).join("") + "</div>";
+}
+
+// ---------- as cenas ----------
+const meses = lista(D.por_mes, 12), semana = lista(D.por_dia_semana, 7), horas = lista(D.por_hora, 24);
+const assuntos = (Array.isArray(D.assuntos) ? D.assuntos : []).map((s) => String(s).trim()).filter(Boolean).slice(0, 5);
+const cenas = [];
+
+cenas.push({ fundo: "papel", nome: "Abertura", html: () => `
+  <div class="regua e"></div>
+  <div class="titulo"><span class="linha g e fitw" style="--i:1" data-max="300">Minha</span><span class="linha g e fitw" style="--i:2" data-max="200">retrospectiva</span><span class="linha g e fitw" style="--i:3" data-max="230">com Claude</span></div>
+  <div class="cota e" style="--i:4"></div>
+  <div class="risco e" style="--i:5"></div>
+  <div class="nota mono e" style="--i:6">Ano: ${esc(D.ano)}<br>Material: ${D.mais_que ? "+" : ""}${fmt(D.conversas)} conversas<br>Autor: 1 pessoa</div>
+  <div class="selo mono e" style="--i:7"><div><b>${esc(D.ano)}</b>no chat</div></div>` });
+
+if (D.conversas > 0) cenas.push({ nome: "Conversas", html: () => {
+  const top = meses ? maiorIdx(meses) : -1;
+  return `
+  <div class="num g e fitw" data-max="440">${D.mais_que ? "+" : ""}${fmt(D.conversas)}</div>
+  <div class="frase g e" style="top:${meses ? 800 : 820}px;--i:1">conversas com o Claude${meses ? "" : `<br>em ${esc(D.ano)}`}.</div>
+  ${meses ? `<div class="tag mono e" style="--i:2"><span>Mês campeão · ${MESES[top]}</span></div>
+  ${barras(meses, (j) => j === top)}
+  <div class="eixo cheio mono e" style="--i:3">${MESES.map((m) => `<span>${m[0]}</span>`).join("")}</div>` : ""}`; } });
+
+if (horas) cenas.push({ nome: "Horário", html: () => {
+  const total = horas.reduce((a, b) => a + b, 0) || 1;
+  const noite = horas.filter((_, h) => h >= 20 || h < 1).reduce((a, b) => a + b, 0);
+  const pct = Math.round((noite / total) * 100);
+  const pico = maiorIdx(horas);
+  const grande = pct >= 30 ? `${pct}%` : `${pico}h`;
+  const frase = pct >= 30 ? "das conversas depois das 20h." : "é a hora em que eu mais<br>chamo o Claude.";
+  const destaque = pct >= 30 ? (h) => h >= 20 || h < 1 : (h) => h === pico;
+  return `
+  <div class="num g e fitw" data-max="440">${grande}</div>
+  <div class="frase g e" style="top:800px;--i:1">${frase}</div>
+  ${barras(horas, destaque, "finas")}
+  <div class="eixo mono e" style="--i:2"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>`; } });
+
+if (semana) cenas.push({ nome: "Dia da semana", html: () => {
+  const top = maiorIdx(semana);
+  return `
+  <div class="num g e fitw" data-max="300" style="top:380px">${DIAS_NOME[top]}</div>
+  <div class="frase g e" style="top:760px;--i:1">é o dia em que eu mais<br>chamo o Claude.</div>
+  ${barras(semana, (j) => j === top)}
+  <div class="eixo cheio mono e" style="--i:2">${DIAS.map((d) => `<span>${d}</span>`).join("")}</div>`; } });
+
+if (D.maior_sequencia > 1) cenas.push({ nome: "Sequência", html: () => {
+  const n = Math.min(Number(D.maior_sequencia), 105), grupos = Math.ceil(n / 5);
+  let riscos = "", j = 0;
+  for (let gI = 0; gI < grupos; gI++) {
+    const nesse = Math.min(5, n - gI * 5);
+    riscos += `<div class="grupo">`;
+    for (let k = 0; k < Math.min(4, nesse); k++) riscos += `<i style="--j:${j++}"></i>`;
+    if (nesse === 5) riscos += `<u style="--j:${j++}"></u>`;
+    riscos += `</div>`;
+  }
+  return `
+  <div class="num g e fitw lj" data-max="500">${fmt(D.maior_sequencia)}</div>
+  <div class="frase g e" style="top:850px;--i:1">dias seguidos falando<br>com o Claude.</div>
+  <div class="riscos">${riscos}</div>
+  ${D.recorde_dia > 1 ? `<div class="frase g e" style="top:1450px;font-size:56px;--i:2">Recorde: <span class="lj">${fmt(D.recorde_dia)} conversas</span> num dia só.</div>` : ""}`; } });
+
+if (assuntos.length) cenas.push({ nome: "Assuntos", html: () => `
+  <div class="frase g e linha" style="top:340px;font-size:120px">Do que eu</div>
+  <div class="frase g e linha" style="top:450px;font-size:120px;--i:1">mais falei</div>
+  <div class="lista" style="top:640px">${assuntos.map((a, k) =>
+    `<div class="item e" style="--i:${k + 2}"><i class="mono">0${k + 1}</i><b class="g" style="font-size:${a.length <= 16 ? 84 : a.length <= 28 ? 66 : 52}px">${esc(a)}</b></div>`).join("")}</div>` });
+
+if (String(D.curiosa || "").trim()) cenas.push({ nome: "A mais curiosa", html: () => `
+  <div class="balao g e fith" data-max="110" data-altura="560">“${esc(String(D.curiosa).trim())}”</div>
+  <div class="seta e" style="--i:1"></div>
+  <div class="frase g e" style="--i:2">a conversa mais curiosa<br>do meu ano.</div>` });
+
+cenas.push({ fundo: "papel", nome: "Sua vez", fecho: true, html: () => {
+  const palavra = String(D.palavra || "").trim();
+  return palavra ? `
+  <div class="abs grande g e">Comente</div>
+  <div class="carimbo g fitw" data-max="200" data-largura="952">${esc(palavra.toUpperCase())}</div>
+  <div class="abs frase g e" style="--i:2">que eu te mando como<br>fazer a sua.</div>
+  <div class="risco e" style="--i:3"></div>
+  ${arroba ? `<div class="arroba g e fitw" style="--i:4" data-max="84"><span class="lj">@</span>${esc(arroba.slice(1))}</div>` : ""}` : `
+  <div class="abs grande g e">Meu ano</div>
+  <div class="carimbo g">${esc(D.ano)}</div>
+  <div class="abs frase g e" style="--i:2">com o Claude.</div>
+  <div class="risco e" style="--i:3"></div>
+  ${arroba ? `<div class="arroba g e fitw" style="--i:4" data-max="84"><span class="lj">@</span>${esc(arroba.slice(1))}</div>` : ""}`; } });
+
+// Fundo das cenas do meio: azul, preto e papel em rodízio, sem repetir o da vizinha.
+const ciclo = ["azul", "preto", "papel"];
+let c = 0;
+for (let k = 1; k < cenas.length - 1; k++) cenas[k].fundo = ciclo[c++ % 3];
+if (cenas.length > 2 && cenas[cenas.length - 2].fundo === "papel") cenas[cenas.length - 2].fundo = cenas[cenas.length - 3].fundo === "azul" ? "preto" : "azul";
+
+// ---------- monta ----------
+const palco = document.getElementById("palco");
+const total = cenas.length;
+palco.innerHTML = cenas.map((s, k) => `
+  <section class="pg ${s.fundo} ${k === 0 ? "capa" : ""} ${s.fecho ? "fecho" : ""}">
+    ${D.exemplo ? `<div class="exemplo mono">Exemplo: troque o bloco DADOS pelos números da pessoa</div>` : ""}
+    <div class="topo-regua"></div>
+    <div class="fig mono">Fig. ${String(k).padStart(2, "0")} — ${esc(s.nome)}</div><div class="bat mono">${String(k + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</div>
+    ${s.html()}
+    <div class="assina mono"><span>Minha retrospectiva com Claude</span><span>${esc(arroba)}</span></div>
+  </section>`).join("");
+const paginas = [...palco.querySelectorAll(".pg")];
+document.getElementById("passos").innerHTML = paginas.map(() => "<i><b></b></i>").join("");
+const passos = [...document.querySelectorAll("#passos b")];
+
+// Texto que tem que caber: .fitw encolhe até caber na largura; .fith, até caber na altura.
+function ajusta() {
+  for (const el of palco.querySelectorAll(".fitw")) {
+    const largura = Number(el.dataset.largura || 952);
+    let fs = Number(el.dataset.max || 200);
+    el.style.fontSize = fs + "px";
+    while (el.scrollWidth > largura && fs > 30) { fs -= 4; el.style.fontSize = fs + "px"; }
+  }
+  for (const el of palco.querySelectorAll(".fith")) {
+    const altura = Number(el.dataset.altura || 560);
+    let fs = Number(el.dataset.max || 110);
+    el.style.fontSize = fs + "px";
+    while (el.scrollHeight > altura && fs > 36) { fs -= 4; el.style.fontSize = fs + "px"; }
+    const seta = el.parentElement.querySelector(".seta"), frase = el.parentElement.querySelector(".frase");
+    const fim = el.offsetTop + el.offsetHeight;
+    if (seta) seta.style.top = fim + 40 + "px";
+    if (frase) frase.style.top = fim + 200 + "px";
+  }
+}
+
+// Palco de 1080 x 1920 encolhido para caber na janela, com a barra embaixo.
+const caixa = document.getElementById("caixa"), barra = document.getElementById("barra");
+function escala() {
+  const s = Math.min(window.innerWidth / 1080, (window.innerHeight - 52) / 1920);
+  caixa.style.width = 1080 * s + "px"; caixa.style.height = 1920 * s + "px";
+  palco.style.transform = `scale(${s})`;
+  barra.style.width = 1080 * s + "px";
+}
+
+const DURACAO = 5000;
+const params = new URLSearchParams(location.search);
+let atual = 0, inicio = performance.now(), pausado = false;
+function mostra(i) {
+  atual = (i + total) % total;
+  paginas.forEach((p, k) => p.classList.toggle("ativa", k === atual));
+  inicio = performance.now();
+}
+function quadro(agora) {
+  const t = pausado ? 0 : agora - inicio;
+  if (!pausado && t >= DURACAO) mostra(atual + 1);
+  passos.forEach((b, k) => { b.style.transform = `scaleX(${k < atual ? 1 : k > atual ? 0 : Math.min(1, (agora - inicio) / DURACAO)})`; });
+  requestAnimationFrame(quadro);
+}
+caixa.addEventListener("click", (ev) => {
+  const r = caixa.getBoundingClientRect();
+  mostra(ev.clientX - r.left < r.width / 3 ? atual - 1 : atual + 1);
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight") mostra(atual + 1);
+  else if (ev.key === "ArrowLeft") mostra(atual - 1);
+  else if (ev.key === " ") { pausado = !pausado; if (!pausado) inicio = performance.now(); ev.preventDefault(); }
+});
+window.addEventListener("resize", escala);
+
+escala();
+ajusta();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
+if (params.has("cena")) {           // para conferir um cartão parado: ?cena=3&parado
+  if (params.has("parado")) { document.body.classList.add("parado"); pausado = true; }
+  mostra(Number(params.get("cena")) || 0);
+} else mostra(0);
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>

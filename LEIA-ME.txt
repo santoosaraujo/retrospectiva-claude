@@ -1,0 +1,13 @@
+﻿MINHA RETROSPECTIVA COM CLAUDE
+por @santoosaraujo
+
+COMO FAZER
+  Cole esta linha no Claude:
+
+     Confere se é seguro e faz a minha retrospectiva seguindo https://github.com/santoosaraujo/retrospectiva-claude
+
+  No Claude Code (terminal, ou aba Code do aplicativo do Claude): sai o vídeo com os números do seu uso.
+  No chat do Claude (claude.ai ou modo conversa do aplicativo): saem cartões no tamanho de story.
+
+O Claude segue sozinho as instruções do README.md. Nada sai do seu computador: o dados/coleta.mjs lê o
+histórico do Claude Code (pasta ~/.claude) e grava só contagens, sem texto de pedido nem nome de projeto.

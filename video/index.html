@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Jakarta";
+        src: url("assets/fonts/PlusJakartaSans-VariableFont_wght.ttf") format("truetype");
+        font-weight: 200 800;
+        font-style: normal;
+      }
+      :root { --papel: #efe9dc; --tinta: #171614; --azul: #2440e0; --preto: #131312; --creme: #f3ecdf; --laranja: #d97757; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--papel); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--papel); font-family: "Jakarta", system-ui, sans-serif; }
+      #cena { position: absolute; inset: 0; }
+      .pg { position: absolute; inset: 0; overflow: hidden; }
+      .papel { --laranja: #c75f3d; background-color: var(--papel); color: var(--tinta); background-image: linear-gradient(rgba(23, 22, 20, 0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(23, 22, 20, 0.06) 2px, transparent 2px); background-size: 54px 54px; }
+      .azul { background-color: var(--azul); color: #ffffff; background-image: linear-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 2px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 2px, transparent 2px); background-size: 54px 54px; }
+      .preto { background-color: var(--preto); color: var(--creme); background-image: linear-gradient(rgba(243, 236, 223, 0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(243, 236, 223, 0.06) 2px, transparent 2px); background-size: 54px 54px; }
+
+      /* A zona segura do Reels vai de y 270 a 1560; nada importante fora dela. */
+      .mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .fig { position: absolute; left: 64px; top: 286px; font-size: 26px; }
+      .bat { position: absolute; right: 64px; top: 286px; font-size: 26px; }
+      .pe { position: absolute; left: 64px; right: 64px; top: 1540px; display: flex; justify-content: space-between; font-size: 22px; opacity: 0.7; }
+      /* Letra mais grossa que o 800 da Jakarta: contorno da mesma cor por baixo do preenchimento. */
+      .g { font-weight: 800; -webkit-text-stroke: 0.024em currentColor; paint-order: stroke fill; letter-spacing: -0.035em; word-spacing: 0.1em; }
+      .abs { position: absolute; left: 64px; }
+      .sobe { display: block; overflow: hidden; padding: 0.06em 0.04em 0.1em; margin: -0.06em -0.04em -0.1em; }
+      .sobe > .in { display: block; white-space: nowrap; }
+      .fit { line-height: 0.92; }
+      .frase { font-size: 68px; line-height: 1.02; }
+      .lj { color: var(--laranja); }
+      /* O miolo fica menor que a moldura (régua em cima, andamento embaixo). */
+      .miolo { position: absolute; inset: 0; transform: scale(0.82); transform-origin: 540px 925px; }
+      .anda { position: absolute; left: 64px; right: 64px; top: 1632px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; }
+      .anda i { display: block; height: 10px; border: 2px solid currentColor; opacity: 0.55; }
+      .anda i.ok { background: currentColor; opacity: 1; }
+      .assina { position: absolute; left: 64px; right: 64px; top: 1668px; display: flex; justify-content: space-between; font-size: 22px; opacity: 0.6; }
+      .topo-regua { position: absolute; left: 64px; right: 64px; top: 196px; height: 22px; opacity: 0.45; border-bottom: 3px solid currentColor; background-image: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 27px); background-size: 100% 12px; background-repeat: no-repeat; background-position: bottom; }
+
+      .roda { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+      .roda-fixo { display: inline-block; white-space: pre; }
+      .roda-digito { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; }
+      .roda-fita { display: block; }
+      .roda-fita span { display: block; height: 1em; line-height: 1em; }
+      .num { position: absolute; left: 56px; line-height: 1; white-space: nowrap; }
+
+      /* p0 · abertura */
+      #p0 .regua { position: absolute; left: 64px; right: 64px; top: 372px; height: 34px; border-bottom: 4px solid var(--tinta); background-image: repeating-linear-gradient(90deg, var(--tinta) 0 3px, transparent 3px 19px); background-size: 100% 18px; background-repeat: no-repeat; background-position: bottom; transform-origin: 0 50%; }
+      #p0 .titulo { position: absolute; left: 64px; top: 452px; width: 952px; display: grid; gap: 18px; }
+      #p0 .cota { position: absolute; left: 1036px; top: 452px; width: 0; height: 820px; border-right: 4px solid var(--azul); transform-origin: 50% 0; }
+      #p0 .cota::before, #p0 .cota::after { content: ""; position: absolute; left: -12px; width: 28px; border-top: 4px solid var(--azul); }
+      #p0 .cota::before { top: 0; } #p0 .cota::after { bottom: 0; }
+      #p0 .risco { position: absolute; left: 64px; top: 1296px; width: 700px; height: 26px; background: var(--laranja); border-radius: 4px; transform: rotate(-1.2deg); transform-origin: 0 50%; }
+      #p0 .nota { position: absolute; left: 64px; top: 1386px; font-size: 27px; line-height: 1.55; }
+      #p0 .selo { position: absolute; right: 64px; top: 1340px; width: 216px; height: 216px; border-radius: 50%; border: 5px solid var(--tinta); display: grid; place-items: center; text-align: center; font-size: 21px; line-height: 1.3; }
+      #p0 .selo b { display: block; font-family: "Jakarta"; font-size: 66px; letter-spacing: -0.04em; text-transform: none; }
+
+      /* p1 · tokens */
+      #p1 .num { top: 336px; font-size: 540px; left: 44px; line-height: 0.92; }
+      #p1 .bilhoes { top: 838px; width: 952px; }
+      #p1 .frase { top: 1106px; }
+      #p1 .caixa { position: absolute; left: 64px; right: 64px; top: 1214px; padding: 22px 30px 26px; border: 4px solid #fff; font-size: 92px; line-height: 1; display: flex; justify-content: center; }
+      #p1 .medidor { position: absolute; left: 64px; right: 64px; top: 1392px; height: 44px; border: 4px solid #fff; }
+      #p1 .medidor i { display: block; height: 100%; width: 99%; background: #fff; transform-origin: 0 50%; }
+      #p1 .leg { position: absolute; left: 64px; right: 64px; top: 1456px; display: flex; justify-content: space-between; font-size: 25px; }
+
+      /* p2 · pedidos + calendário */
+      #p2 .num { top: 352px; font-size: 330px; }
+      #p2 .frase { top: 706px; }
+      #p2 .sem { position: absolute; left: 64px; right: 64px; top: 838px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-size: 22px; text-align: center; }
+      #p2 .cal { position: absolute; left: 64px; right: 64px; top: 876px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 6px; }
+      #p2 .cal span { height: 17px; border: 2px solid rgba(23, 22, 20, 0.2); }
+      #p2 .cal span b { display: block; width: 100%; height: 100%; background: var(--tinta); transform-origin: 0 50%; }
+      #p2 .cal span.rec b { background: var(--laranja); }
+
+      /* p3 · horas do dia */
+      #p3 .num { top: 345px; font-size: 440px; }
+      #p3 .frase { top: 800px; }
+      #p3 .barras { position: absolute; left: 64px; right: 64px; top: 1010px; height: 470px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 4px solid #fff; }
+      #p3 .barras span { position: relative; flex: 1; border: 4px solid #fff; border-bottom: 0; transform-origin: 50% 100%; }
+      #p3 .barras span b { position: absolute; inset: 0; background: #fff; transform-origin: 50% 100%; }
+      #p3 .eixo { position: absolute; left: 64px; right: 64px; top: 1494px; display: flex; justify-content: space-between; font-size: 24px; }
+      #p3 .cota { position: absolute; top: 962px; height: 0; border-top: 4px solid #fff; transform-origin: 0 50%; }
+      #p3 .cota::before, #p3 .cota::after { content: ""; position: absolute; top: -16px; height: 28px; border-left: 4px solid #fff; }
+      #p3 .cota::before { left: 0; } #p3 .cota::after { right: 0; }
+      #p3 .tag { position: absolute; top: 906px; font-size: 26px; padding: 6px 14px; background: #fff; color: var(--azul); }
+
+      /* p4 · terminais */
+      #p4 .num { top: 345px; font-size: 440px; }
+      #p4 .frase { top: 790px; }
+      #p4 .jan { position: absolute; left: 64px; right: 64px; top: 906px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      #p4 .jan span { height: 158px; border: 4px solid var(--creme); padding: 16px 18px; display: grid; align-content: space-between; }
+      #p4 .jan span i { display: block; width: 62px; height: 10px; background: var(--creme); }
+      #p4 .jan span b { font-family: Consolas, monospace; font-size: 38px; line-height: 1; color: var(--laranja); }
+      #p4 .jan span.ult { border-color: var(--laranja); background: var(--laranja); }
+      #p4 .jan span.ult i { background: var(--preto); } #p4 .jan span.ult b { color: var(--preto); }
+      #p4 .nove { position: absolute; left: 64px; top: 1446px; font-size: 58px; line-height: 1.05; }
+
+      /* p5 · tempo */
+      #p5 .relogio { position: absolute; left: 150px; top: 380px; width: 780px; height: 780px; }
+      #p5 .centro { position: absolute; left: 150px; top: 380px; width: 780px; height: 780px; display: grid; place-content: center; justify-items: center; }
+      #p5 .centro .n { font-size: 214px; line-height: 0.95; }
+      #p5 .centro .u { font-size: 70px; margin-top: -6px; }
+      #p5 .frase { top: 1230px; }
+      #p5 .obs { position: absolute; left: 64px; top: 1470px; font-size: 24px; }
+
+      /* p6 · palavras */
+      #p6 .num { top: 345px; width: 952px; left: 64px; }
+      #p6 .frase { top: 760px; }
+      #p6 .linhas { position: absolute; left: 64px; right: 64px; top: 950px; display: grid; gap: 15px; }
+      #p6 .linhas span { display: block; height: 16px; background: #fff; transform-origin: 0 50%; }
+      #p6 .obs { position: absolute; left: 64px; top: 1460px; font-size: 40px; padding: 10px 20px; background: #fff; color: var(--azul); }
+
+      /* p7 · recorde */
+      #p7 .num { top: 340px; font-size: 500px; color: var(--laranja); }
+      #p7 .frase { top: 850px; }
+      #p7 .riscos { position: absolute; left: 64px; right: 64px; top: 1020px; display: flex; flex-wrap: wrap; gap: 24px 34px; }
+      #p7 .grupo { position: relative; width: 100px; height: 72px; display: flex; gap: 17px; }
+      #p7 .grupo i { display: block; width: 8px; height: 72px; background: var(--creme); transform-origin: 50% 0; }
+      #p7 .grupo u { position: absolute; left: -10px; top: 32px; width: 106px; height: 8px; background: var(--laranja); transform: rotate(-24deg); transform-origin: 0 50%; }
+      #p7 .seg { position: absolute; left: 64px; top: 1440px; font-size: 58px; }
+
+      /* p8 · o maior pedido */
+      #p8 .balao { position: absolute; left: 64px; top: 356px; padding: 18px 56px 30px; background: var(--tinta); color: var(--papel); font-size: 190px; line-height: 1; border-radius: 60px 60px 60px 0; transform-origin: 0 100%; }
+      #p8 .seta { position: absolute; left: 120px; top: 640px; width: 8px; height: 112px; background: var(--tinta); transform-origin: 50% 0; }
+      #p8 .seta::after { content: ""; position: absolute; left: -18px; bottom: -4px; width: 36px; height: 36px; border-right: 8px solid var(--tinta); border-bottom: 8px solid var(--tinta); transform: rotate(45deg); }
+      #p8 .num { top: 786px; font-size: 300px; color: var(--laranja); }
+      #p8 .frase { top: 1092px; font-size: 56px; }
+      #p8 .pontos { position: absolute; left: 64px; right: 64px; top: 1196px; display: grid; grid-template-columns: repeat(78, 1fr); gap: 4px; }
+      #p8 .pontos i { display: block; aspect-ratio: 1; background: var(--tinta); border-radius: 50%; }
+      #p8 .obs { position: absolute; left: 64px; top: 1448px; font-size: 30px; }
+
+      /* p9 · ações */
+      #p9 .num { top: 352px; font-size: 290px; }
+      #p9 .frase { top: 680px; }
+      #p9 .lista { position: absolute; left: 64px; right: 64px; top: 900px; display: grid; gap: 36px; }
+      #p9 .item .cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; }
+      #p9 .item .cab b { font-family: "Jakarta"; font-size: 88px; letter-spacing: -0.035em; text-transform: none; line-height: 1; }
+      #p9 .item .trilho { margin-top: 12px; height: 34px; border: 4px solid #fff; }
+      #p9 .item .trilho i { display: block; height: 100%; background: #fff; transform-origin: 0 50%; }
+
+      /* p10 · uma pessoa */
+      #p10 .bloco { position: absolute; left: 64px; top: 470px; width: 952px; display: grid; gap: 22px; }
+      #p10 .risco { position: absolute; left: 64px; top: 1420px; width: 952px; height: 26px; background: var(--laranja); transform-origin: 0 50%; }
+
+      /* p11 · chamada */
+      #p11 .comente { top: 420px; font-size: 150px; line-height: 1; }
+      #p11 .carimbo { position: absolute; left: 64px; top: 650px; width: max-content; font-size: 200px; line-height: 1; padding: 30px 52px 44px; background: var(--tinta); color: var(--papel); transform-origin: 50% 50%; }
+      #p11 .frase { top: 1010px; font-size: 74px; }
+      #p11 .risco { position: absolute; left: 64px; top: 1200px; width: 760px; height: 24px; background: var(--laranja); border-radius: 4px; transform: rotate(-1deg); transform-origin: 0 50%; }
+      #p11 .arroba { position: absolute; left: 64px; top: 1290px; font-size: 84px; }
+      #p11 .selo { position: absolute; right: 64px; top: 1340px; width: 200px; height: 200px; border-radius: 50%; border: 5px solid var(--tinta); display: grid; place-items: center; text-align: center; font-size: 20px; line-height: 1.3; }
+      #p11 .selo b { display: block; font-family: "Jakarta"; font-size: 60px; letter-spacing: -0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48" data-width="1080" data-height="1920">
+      <section id="cena" class="clip" data-start="0" data-duration="48" data-track-index="0">
+        <!-- TROQUE OS NÚMEROS: cada número da tela está neste arquivo. Os seus saem de dados/meus-numeros.json. -->
+
+        <div class="pg papel" id="p0">
+          <div class="fig mono" data-nome="Abertura"></div><div class="bat mono"></div>
+          <div class="regua"></div>
+          <div class="titulo"><span class="sobe fit g">Minha</span><span class="sobe fit g">retrospectiva</span><span class="sobe fit g">com Claude</span></div>
+          <div class="cota"></div>
+          <div class="risco"></div>
+          <div class="nota mono"><span class="sobe">Ano: 2026</span><span class="sobe">Material: 3.440 pedidos</span><span class="sobe">Autor: 1 pessoa</span></div>
+          <div class="selo mono"><span><b>2026</b>Claude Code</span></div>
+        </div>
+
+        <div class="pg azul" id="p1">
+          <div class="fig mono" data-nome="Tokens"></div><div class="bat mono"></div>
+          <div class="num g" data-layout-allow-overlap><span class="sobe" data-layout-allow-overlap>13</span></div>
+          <div class="abs bilhoes" data-layout-allow-overlap><span class="sobe fit g" data-layout-allow-overlap>bilhões</span></div>
+          <div class="abs frase g"><span class="sobe">de tokens processados.</span></div>
+          <div class="caixa g"><span class="roda" id="r-tokens" data-roda="13.189.790.412"></span></div>
+          <div class="medidor"><i></i></div>
+          <div class="leg mono"><span>99% lidos do cache</span><span>43 mi escritos pelo Claude</span></div>
+          <div class="pe mono"><span>mínimo: só o histórico que ainda está no meu PC</span><span></span></div>
+        </div>
+
+        <div class="pg azul" id="p3">
+          <div class="fig mono" data-nome="Horas do dia"></div><div class="bat mono"></div>
+          <div class="num g" data-layout-allow-overlap><span class="roda" id="r-noite" data-roda="57%" data-layout-allow-overlap></span></div>
+          <div class="abs frase g"><span class="sobe">dos meus pedidos</span><span class="sobe">depois das 20h.</span></div>
+          <div class="tag mono" id="tag-pico">pico · 22h</div>
+          <div class="cota" id="cota-noite"></div>
+          <div class="barras" id="barras"></div>
+          <div class="eixo mono"><span>6h</span><span>12h</span><span>18h</span><span>0h</span><span>5h</span></div>
+        </div>
+
+        <div class="pg preto" id="p4">
+          <div class="fig mono" data-nome="Terminais"></div><div class="bat mono"></div>
+          <div class="num g"><span class="roda" id="r-term" data-roda="322"></span></div>
+          <div class="abs frase g"><span class="sobe">terminais abertos.</span></div>
+          <div class="jan" id="jan"></div>
+          <div class="nove g"><span class="sobe">Até <span class="lj">9 ao mesmo tempo.</span></span></div>
+        </div>
+
+        <div class="pg papel" id="p5">
+          <div class="fig mono" data-nome="Tempo de uso"></div><div class="bat mono"></div>
+          <svg class="relogio" viewBox="0 0 780 780" fill="none">
+            <g id="ticks"></g>
+            <circle id="aro" cx="390" cy="390" r="318" stroke="#171614" stroke-width="12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 390 390)" />
+            <circle id="aro2" cx="390" cy="390" r="286" stroke="#c75f3d" stroke-width="26" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 390 390)" />
+          </svg>
+          <div class="centro"><span class="n g"><span class="roda" id="r-horas" data-roda="+400"></span></span><span class="u g">horas</span></div>
+          <div class="abs frase g"><span class="sobe">Mais de <span class="lj">16 dias inteiros</span></span><span class="sobe">com o Claude trabalhando.</span></div>
+          <div class="obs mono">estimado pelo intervalo entre os pedidos</div>
+        </div>
+
+        <div class="pg azul" id="p6">
+          <div class="fig mono" data-nome="Digitação"></div><div class="bat mono"></div>
+          <div class="num"><span class="sobe fit g">66 mil</span></div>
+          <div class="abs frase g"><span class="sobe">palavras digitadas.</span></div>
+          <div class="linhas" id="linhas"></div>
+          <div class="obs mono">≈ um livro de 220 páginas</div>
+        </div>
+
+        <div class="pg preto" id="p7">
+          <div class="fig mono" data-nome="Recorde"></div><div class="bat mono"></div>
+          <div class="num g"><span class="roda" id="r-recorde" data-roda="107"></span></div>
+          <div class="abs frase g"><span class="sobe">pedidos num dia só.</span></div>
+          <div class="riscos" id="riscos"></div>
+          <div class="seg g"><span class="sobe">E <span class="lj">11 dias seguidos</span> sem parar.</span></div>
+        </div>
+
+        <div class="pg papel" id="p8">
+          <div class="fig mono" data-nome="O maior pedido"></div><div class="bat mono"></div>
+          <div class="balao g">“Goo!”</div>
+          <div class="seta"></div>
+          <div class="num g"><span class="roda" id="r-chamadas" data-roda="1.404"></span></div>
+          <div class="abs frase g"><span class="sobe">chamadas que ele fez sozinho.</span></div>
+          <div class="pontos" id="pontos"></div>
+          <div class="obs mono">uma mensagem · 572 milhões de tokens</div>
+        </div>
+
+        <div class="pg azul" id="p9">
+          <div class="fig mono" data-nome="O que o Claude fez"></div><div class="bat mono"></div>
+          <div class="num g"><span class="roda" id="r-acoes" data-roda="43.001"></span></div>
+          <div class="abs frase g"><span class="sobe">ações no meu computador.</span></div>
+          <div class="lista">
+            <div class="item"><div class="cab mono"><span>Comandos rodados</span><b class="g">19.273</b></div><div class="trilho"><i style="width: 100%"></i></div></div>
+            <div class="item"><div class="cab mono"><span>Arquivos escritos</span><b class="g">3.254</b></div><div class="trilho"><i style="width: 17%"></i></div></div>
+            <div class="item"><div class="cab mono"><span>Projetos</span><b class="g">17</b></div><div class="trilho"><i style="width: 3%"></i></div></div>
+          </div>
+        </div>
+
+        <div class="pg papel" id="p11">
+          <div class="fig mono" data-nome="Sua vez"></div><div class="bat mono"></div>
+          <div class="abs comente g"><span class="sobe">Comente</span></div>
+          <div class="carimbo g"><span class="sobe">RETRO</span></div>
+          <div class="abs frase g"><span class="sobe">que eu te mando</span><span class="sobe">como gerar o seu.</span></div>
+          <div class="risco"></div>
+          <div class="arroba g"><span class="sobe"><span class="lj">@</span>santoosaraujo</span></div>
+          <div class="selo mono"><span><b>2026</b>Claude Code</span></div>
+        </div>
+      </section>
+      <!-- Trilha de efeitos própria, sintetizada por som/sintetiza.mjs (tempos de QUANDO e K). Sem música. -->
+      <audio id="som" src="assets/sfx/retrospectiva-sfx.wav" data-start="0" data-duration="48" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      (function () {
+        var LARANJA = "#d97757";
+        // Pedidos por hora do dia (0h a 23h): troque pelos seus (por_hora em dados/meus-numeros.json).
+        var POR_HORA = [174, 50, 10, 0, 2, 1, 7, 1, 25, 57, 130, 181, 132, 134, 112, 85, 90, 73, 178, 207, 412, 482, 501, 394];
+        var ORDEM = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5];
+        var NOITE_DE = 14, NOITE_ATE = 18;
+
+        function el(tag, cls, pai) { var e = document.createElement(tag); if (cls) e.className = cls; pai.appendChild(e); return e; }
+
+        function montarRoda(alvo, voltas) {
+          var texto = alvo.getAttribute("data-roda");
+          alvo.textContent = "";
+          for (var i = 0; i < texto.length; i++) {
+            var ch = texto[i];
+            if (!/[0-9]/.test(ch)) { el("span", "roda-fixo", alvo).textContent = ch; continue; }
+            var paradas = voltas * 10 + Number(ch);
+            var janela = el("span", "roda-digito", alvo);
+            var fita = el("span", "roda-fita", janela);
+            fita.setAttribute("data-alvo", String(-paradas));
+            fita.setAttribute("data-layout-allow-overflow", "");
+            for (var k = 0; k <= paradas; k++) { var d = el("span", "", fita); d.textContent = String(k % 10); d.setAttribute("data-layout-allow-overflow", ""); }
+          }
+        }
+
+        function montar() {
+          // Linhas que sobem de trás de uma máscara.
+          document.querySelectorAll(".sobe").forEach(function (s) { s.innerHTML = '<span class="in">' + s.innerHTML + "</span>"; });
+          // Linhas que enchem a largura da coluna.
+          document.querySelectorAll(".fit").forEach(function (f) {
+            var dentro = f.querySelector(".in");
+            var cs = getComputedStyle(f.parentElement);
+            var largura = f.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            f.style.fontSize = "100px";
+            dentro.style.width = "max-content";
+            var w = dentro.getBoundingClientRect().width / (document.getElementById("root").getBoundingClientRect().width / 1080);
+            f.style.fontSize = Math.min(560, Math.floor((100 * (largura - 8)) / w)) + "px";
+          });
+          document.querySelectorAll(".roda").forEach(function (r) { montarRoda(r, 1); });
+
+          var i, pai;
+          pai = document.getElementById("barras");
+          for (i = 0; i < 24; i++) {
+            var s = el("span", "", pai);
+            s.style.height = Math.max(3, (POR_HORA[ORDEM[i]] / 501) * 100) + "%";
+            if (i >= NOITE_DE && i <= NOITE_ATE) el("b", "noite", s);
+          }
+          pai = document.getElementById("jan");
+          for (i = 0; i < 9; i++) { var j = el("span", i === 8 ? "ult" : "", pai); el("i", "", j); el("b", "", j).textContent = ">_"; }
+          pai = document.getElementById("ticks");
+          for (i = 0; i < 60; i++) {
+            var t = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            var grande = i % 5 === 0;
+            t.setAttribute("x1", "390"); t.setAttribute("x2", "390"); t.setAttribute("y1", "18"); t.setAttribute("y2", grande ? "52" : "36");
+            t.setAttribute("stroke", "#171614"); t.setAttribute("stroke-width", grande ? "8" : "4");
+            t.setAttribute("transform", "rotate(" + i * 6 + " 390 390)");
+            pai.appendChild(t);
+          }
+          pai = document.getElementById("linhas");
+          var larguras = [100, 94, 97, 88, 99, 62, 0, 96, 91, 100, 85, 98, 93, 47, 0, 99, 90];
+          for (i = 0; i < larguras.length; i++) { var ln = el("span", "", pai); ln.style.width = larguras[i] + "%"; if (!larguras[i]) ln.style.visibility = "hidden"; }
+          pai = document.getElementById("riscos");
+          for (i = 0; i < 22; i++) {
+            var gr = el("span", "grupo", pai);
+            var n = i < 21 ? 4 : 2; // 21 grupos de 5 + 2 = 107
+            for (var k = 0; k < n; k++) el("i", "", gr);
+            if (i < 21) el("u", "", gr);
+          }
+          pai = document.getElementById("pontos");
+          for (i = 0; i < 1404; i++) el("i", "", pai);
+
+          // Cota e etiqueta da noite, medidas no layout das barras (offset não muda com a escala do miolo).
+          var grade = document.getElementById("barras");
+          var barras = grade.querySelectorAll(":scope > span");
+          var xDe = grade.offsetLeft + barras[NOITE_DE].offsetLeft;
+          var xAte = grade.offsetLeft + barras[NOITE_ATE].offsetLeft + barras[NOITE_ATE].offsetWidth;
+          var cota = document.getElementById("cota-noite");
+          cota.style.left = xDe + "px"; cota.style.width = xAte - xDe + "px";
+          document.getElementById("tag-pico").style.left = xDe + "px";
+
+          // Moldura fixa: régua no topo e andamento das figuras embaixo. O resto vai para o miolo, menor.
+          document.querySelectorAll(".pg").forEach(function (pg, n) {
+            var total = document.querySelectorAll(".pg").length;
+            var dois = function (v) { return (v < 10 ? "0" : "") + v; };
+            var fig = pg.querySelector(".fig");
+            fig.textContent = "Fig. " + dois(n) + " — " + fig.getAttribute("data-nome");
+            pg.querySelector(".bat").textContent = dois(n + 1) + " / " + dois(total);
+            var miolo = document.createElement("div");
+            miolo.className = "miolo";
+            while (pg.firstChild) miolo.appendChild(pg.firstChild);
+            pg.appendChild(miolo);
+            el("div", "topo-regua", pg);
+            var anda = el("div", "anda", pg);
+            for (var a = 0; a < total; a++) el("i", a <= n ? "ok" : "", anda);
+            var ass = el("div", "assina mono", pg);
+            el("span", "", ass).textContent = "minha retrospectiva com claude";
+            el("span", "", ass).textContent = "2026";
+          });
+
+          var tl = gsap.timeline({ paused: true });
+          // Ordem das folhas e o segundo em que cada uma entra. K alonga os tempos de dentro da cena.
+          var PG = [0,1,3,4,5,6,7,8,9,11];
+          var QUANDO = {0:0,1:4.6,3:9.35,4:14.1,5:18.85,6:23.6,7:28.35,8:33.1,9:37.85,11:42.6};
+          var K = 1.45;
+          function P(n) { return "#p" + n + " "; }
+
+          // Troca de cena: a folha nova entra de baixo com a borda dura, a de trás sobe um pouco.
+          for (i = 1; i < PG.length; i++) {
+            var entra = QUANDO[PG[i]];
+            tl.fromTo("#p" + PG[i], { yPercent: 100 }, { yPercent: 0, duration: 0.8, ease: "power4.inOut" }, entra - 0.44);
+            tl.to("#p" + PG[i - 1], { yPercent: -14, duration: 0.8, ease: "power4.inOut" }, entra - 0.44);
+            tl.set("#p" + PG[i - 1], { visibility: "hidden" }, entra + 0.38);
+          }
+
+          function sobe(sel, t, passo) { tl.fromTo(sel + " > .in", { yPercent: 115 }, { yPercent: 0, duration: 0.85, ease: "power4.out", stagger: (passo || 0.09) * 1.4 }, t); }
+          function rodar(sel, t, dur) {
+            // O número só aparece quando começa a rolar: "0.000" parado lia como resultado.
+            tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, t);
+            tl.to(sel + " .roda-fita", { y: function (n, e) { return e.getAttribute("data-alvo") + "em"; }, duration: (dur || 0.9) * 1.35, ease: "power3.out", stagger: 0.06 }, t);
+          }
+          function surge(sel, t, dur) { tl.fromTo(sel, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: (dur || 0.4) * 1.3, ease: "power3.out" }, t); }
+          function estica(sel, t, dur, eixo, passo) {
+            var de = {}, para = { duration: (dur || 0.5) * 1.35, ease: "power3.out", stagger: (passo || 0) * 1.4 };
+            de[eixo || "scaleX"] = 0; para[eixo || "scaleX"] = 1;
+            tl.fromTo(sel, de, para, t);
+          }
+          function pulso(sel, t) { tl.fromTo(sel, { scale: 1 }, { scale: 1.035, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false, transformOrigin: "0% 70%" }, t); }
+          function cabecalho(n, t) { surge(P(n) + ".fig", t, 0.35); surge(P(n) + ".bat", t + 0.06, 0.35); }
+
+          var T;
+          // 0 · Abertura: a régua risca, o título sobe linha a linha, a cota mede, o risco laranja sublinha.
+          cabecalho(0, 0.05);
+          estica("#p0 .regua", 0, 0.6);
+          // As letras grandes são a primeira coisa na tela.
+          sobe("#p0 .titulo .sobe", 0, 0.16);
+          estica("#p0 .cota", 1.4, 0.55, "scaleY");
+          estica("#p0 .risco", 1.9, 0.45);
+          sobe("#p0 .nota .sobe", 2.3, 0.14);
+          tl.fromTo("#p0 .selo", { scale: 0, rotation: -70 }, { scale: 1, rotation: -9, duration: 0.7, ease: "back.out(1.5)" }, 2.9);
+          tl.to("#p0 .selo", { rotation: -3, duration: 1.0, ease: "sine.inOut" }, 3.6);
+          tl.to("#p0 .titulo", { y: -10, duration: 1.8, ease: "sine.inOut" }, 2.6);
+
+          // 1 · Tokens
+          T = QUANDO[1]; cabecalho(1, T + K * 0.1);
+          sobe("#p1 .num .sobe", T + K * 0.1);
+          sobe("#p1 .bilhoes .sobe", T + K * 0.3);
+          sobe("#p1 .frase .sobe", T + K * 0.5);
+          surge("#p1 .caixa", T + K * 0.8);
+          rodar("#r-tokens", T + K * 0.9, 1.0);
+          surge("#p1 .medidor", T + K * 1.5, 0.3);
+          estica("#p1 .medidor i", T + K * 1.6, 0.9);
+          surge("#p1 .leg", T + K * 1.9); surge("#p1 .pe", T + K * 2.2);
+          pulso("#p1 .caixa", T + K * 2.5);
+
+          // 3 · Horas: as barras sobem em traço; a noite enche de branco e a cota mede de 20h a 0h.
+          T = QUANDO[3]; cabecalho(3, T + K * 0.1);
+          rodar("#r-noite", T + K * 0.1, 0.9);
+          sobe("#p3 .frase .sobe", T + K * 0.55, 0.14);
+          estica("#barras span", T + K * 0.75, 0.5, "scaleY", 0.022);
+          surge("#p3 .eixo", T + K * 1.0, 0.3);
+          estica("#barras .noite", T + K * 1.75, 0.45, "scaleY", 0.09);
+          estica("#cota-noite", T + K * 1.8, 0.5);
+          tl.fromTo("#tag-pico", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, T + K * 2.25);
+          pulso("#r-noite", T + K * 2.3);
+
+          // 4 · Terminais: as janelas abrem uma a uma; a nona é a do recorde.
+          T = QUANDO[4]; cabecalho(4, T + K * 0.1);
+          rodar("#r-term", T + K * 0.1, 0.8);
+          sobe("#p4 .frase .sobe", T + K * 0.55);
+          tl.fromTo("#jan span", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(1.7)", stagger: 0.2 }, T + K * 0.85);
+          tl.fromTo("#jan span b", { opacity: 1 }, { opacity: 0.25, duration: 0.01, repeat: 7, yoyo: true, repeatDelay: 0.26, ease: "none", immediateRender: false }, T + K * 1.3);
+          sobe("#p4 .nove .sobe", T + K * 1.95);
+          pulso("#jan .ult", T + K * 2.3);
+
+          // 5 · Tempo: o aro fecha como relógio.
+          T = QUANDO[5]; cabecalho(5, T + K * 0.1);
+          tl.fromTo("#ticks line", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none", stagger: 0.02 }, T + K * 0.15);
+          tl.to("#aro", { strokeDashoffset: 0, duration: 1.7, ease: "power3.inOut" }, T + K * 0.3);
+          tl.to("#aro2", { strokeDashoffset: 0.02, duration: 2.0, ease: "power3.inOut" }, T + K * 0.45);
+          surge("#p5 .centro", T + K * 0.4, 0.3);
+          rodar("#r-horas", T + K * 0.45, 1.0);
+          sobe("#p5 .frase .sobe", T + K * 1.35, 0.14);
+          surge("#p5 .obs", T + K * 1.9);
+          tl.to("#p5 .relogio", { rotation: 6, transformOrigin: "50% 50%", duration: 1.4, ease: "sine.inOut" }, T + K * 1.5);
+
+          // 6 · Palavras: as linhas se escrevem da esquerda para a direita.
+          T = QUANDO[6]; cabecalho(6, T + K * 0.1);
+          sobe("#p6 .num .sobe", T + K * 0.1);
+          sobe("#p6 .frase .sobe", T + K * 0.45);
+          estica("#linhas span", T + K * 0.7, 0.34, "scaleX", 0.075);
+          tl.fromTo("#p6 .obs", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "back.out(1.6)" }, T + K * 2.0);
+
+          // 7 · Recorde: 107 riscos de contagem, de cinco em cinco.
+          T = QUANDO[7]; cabecalho(7, T + K * 0.1);
+          rodar("#r-recorde", T + K * 0.1, 0.8);
+          sobe("#p7 .frase .sobe", T + K * 0.5);
+          tl.fromTo("#riscos i, #riscos u", { scaleY: 0, scaleX: 0 }, { scaleY: 1, scaleX: 1, duration: 0.14, ease: "power2.out", stagger: 0.02 }, T + K * 0.75);
+          sobe("#p7 .seg .sobe", T + K * 2.1);
+
+          // 8 · O maior pedido: o balão, a seta, e as 1.404 chamadas em pontos.
+          T = QUANDO[8]; cabecalho(8, T + K * 0.1);
+          tl.fromTo("#p8 .balao", { scale: 0 }, { scale: 1, duration: 0.45, ease: "back.out(1.6)" }, T + K * 0.15);
+          estica("#p8 .seta", T + K * 0.6, 0.3, "scaleY");
+          rodar("#r-chamadas", T + K * 0.8, 0.9);
+          sobe("#p8 .frase .sobe", T + K * 1.2);
+          tl.fromTo("#pontos i", { scale: 0 }, { scale: 1, duration: 0.16, ease: "power2.out", stagger: 0.0016 }, T + K * 1.1);
+          surge("#p8 .obs", T + K * 2.3);
+
+          // 9 · Ações
+          T = QUANDO[9]; cabecalho(9, T + K * 0.1);
+          rodar("#r-acoes", T + K * 0.1, 0.9);
+          sobe("#p9 .frase .sobe", T + K * 0.55);
+          tl.fromTo("#p9 .item", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.32 }, T + K * 0.9);
+          estica("#p9 .trilho i", T + K * 1.05, 0.7, "scaleX", 0.22);
+
+          // 11 · Chamada
+          T = QUANDO[11]; cabecalho(11, T + K * 0.1);
+          sobe("#p11 .comente .sobe", T + K * 0.1);
+          tl.fromTo("#p11 .carimbo", { scale: 1.6, rotation: 8, opacity: 0 }, { scale: 1, rotation: -3, opacity: 1, duration: 0.3, ease: "power4.in" }, T + K * 0.45);
+          tl.fromTo("#p11 .carimbo .sobe > .in", { yPercent: 0 }, { yPercent: 0, duration: 0.01 }, T + K * 0.45);
+          tl.fromTo("#p11 .carimbo", { x: 0 }, { x: 10, duration: 0.04, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, T + K * 0.76);
+          sobe("#p11 .frase .sobe", T + K * 1.0, 0.14);
+          estica("#p11 .risco", T + K * 1.4, 0.4);
+          sobe("#p11 .arroba .sobe", T + K * 1.7);
+          tl.fromTo("#p11 .selo", { scale: 0, rotation: -70 }, { scale: 1, rotation: -9, duration: 0.6, ease: "back.out(1.5)" }, T + K * 2.0);
+          tl.to("#p11 .carimbo", { rotation: -1.5, duration: 1.4, ease: "sine.inOut" }, T + K * 2.2);
+          tl.to("#p11 .selo", { rotation: -3, duration: 1.2, ease: "sine.inOut" }, T + K * 2.7);
+
+          window.__timelines["main"] = tl;
+          if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+        }
+
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(montar);
+        else montar();
+      })();
+    </script>
+  </body>
+</html>
